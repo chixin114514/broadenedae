@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "gtceu"
+    }
+  ],
+  "pattern": [
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "P": {
+      "item": "ae2:blank_pattern"
+    }
+  },
+  "result": {
+    "item": "broadenedae:universal_pattern",
+    "count": 1
+  }
+}

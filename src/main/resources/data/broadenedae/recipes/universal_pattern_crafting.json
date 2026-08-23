@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "gtceu"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "broadenedae:universal_pattern"
+    }
+  ],
+  "result": {
+    "item": "broadenedae:universal_pattern_crafting",
+    "count": 1
+  }
+}

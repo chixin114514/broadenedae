@@ -1,0 +1,36 @@
+# Gradle
+.gradle/
+build/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+bin/
+out/
+
+# Minecraft run directories
+run/
+run-data/
+run-client/
+run-server/
+
+# Logs
+logs/
+
+# Local dependency jars (not shipped in git — see README for download instructions)
+libs/*.jar
+compat-libs/*.jar
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Mixin/ForgeGradle generated
+refmap.json
+*.refmap.json
+mixin_configs/
