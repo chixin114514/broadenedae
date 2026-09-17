@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8.6",
+  "package": "io.github.ydmq.broadenedae.mixin.compat.eaep",
+  "plugin": "io.github.ydmq.broadenedae.mixin.compat.eaep.BroadenedAeEaepMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ProviderUploadUtilMixin",
+    "MatrixUploadUtilMixin",
+    "OpenProviderUiC2SPacketMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,169 @@
+plugins {
+    id 'net.neoforged.moddev' version "${moddevgradle_version}"
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_artifact_name
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+// AE2 + GuideMe 放在 libs/；GTCEu、LDLib、JEI、ExtendedAE、ExtendedAE+ 放在 compat-libs/，
+// 或者用 -Pbroadenedae.compatModsDir=<整合包 mods 目录> 直接指向真实实例。
+def compatModsDir = providers.gradleProperty('broadenedae.compatModsDir')
+        .map { project.file(it) }
+        .orElse(file('compat-libs'))
+        .get()
+
+def findJar = { File dir, String pattern, boolean required ->
+    def matches = fileTree(dir).matching {
+        include pattern
+        exclude '*.disabled'
+    }.files.findAll { it.isFile() }.sort { it.name }
+    if (matches.isEmpty()) {
+        if (required) {
+            throw new GradleException("缺少依赖 ${pattern}：请放到 ${dir}，或用 -Pbroadenedae.compatModsDir=<mods 目录> 指定。")
+        }
+        return null
+    }
+    return matches.last()
+}
+
+neoForge {
+    // NeoForge 21.1.x（Minecraft 1.21.1）。官方映射，无需 reobf。
+    version = neo_version
+
+    // 本模组不使用 access transformer。
+    validateAccessTransformers = false
+
+    parchment {
+        minecraftVersion = parchment_minecraft_version
+        mappingsVersion = parchment_mappings_version
+    }
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+        data {
+            data()
+        }
+        configureEach {
+            systemProperty 'forge.logging.console.level', 'debug'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+repositories {
+    flatDir {
+        dirs 'libs', compatModsDir
+    }
+}
+
+def ae2Jar = findJar(file('libs'), "appliedenergistics2-${ae2_version}.jar", true)
+def guideMeJar = findJar(file('libs'), 'guideme-*.jar', false)
+def gtceuJar = findJar(compatModsDir, 'gtceu-1.21.1-*.jar', true)
+def ldlibJar = findJar(compatModsDir, 'ldlib-neoforge-1.21.1-*.jar', true)
+def jeiJar = findJar(compatModsDir, 'jei-1.21.1-neoforge-*.jar', true)
+// ExtendedAE / ExtendedAE+ — @Pseudo 目标，只有 jar 存在时才参与编译。
+def extendedAeJar = findJar(compatModsDir, 'ExtendedAE-*.jar', false)
+def eaepJar = findJar(compatModsDir, 'extendedae_plus-*.jar', false)
+
+dependencies {
+    // NeoForge 模组 jar 直接使用官方映射，无需 deobf/remap。
+    compileOnly files(ae2Jar)
+    compileOnly files(gtceuJar)
+    compileOnly files(ldlibJar)
+    compileOnly files(jeiJar)
+    [extendedAeJar, eaepJar].findAll { it != null }.each { jar -> compileOnly files(jar) }
+
+    if (guideMeJar != null) {
+        runtimeOnly files(guideMeJar)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('jar', Jar).configure {
+    archiveFileName = "${mod_artifact_name}-${mod_version}-${artifact_target_suffix}.jar"
+}
+
+// 两个发布目标（Forge 1.20.1 / NeoForge 1.21.1）共享同一个 mod_version，本仓库里以双顶层目录并存：
+// <repo>/forge-1.20.1 与 <repo>/neoforge-1.21.1。
+// 按候选路径定位姊妹工程的 gradle.properties：找到就严格比对；单独取出本目录构建（身边没有姊妹工程）时只警告，不阻塞。
+// 可用 -Pbroadenedae.siblingGradleProperties=<逗号分隔路径> 覆盖候选列表。
+tasks.register('checkVersionSync') {
+    group = 'verification'
+    description = 'Fails when the sibling target declares a different mod_version.'
+    doLast {
+        def self = project.file('gradle.properties').canonicalFile
+        def candidates = providers.gradleProperty('broadenedae.siblingGradleProperties')
+                .map { it.split(',').collect { p -> p.trim() }.findAll { p -> !p.isEmpty() }.collect { p -> project.file(p) } }
+                .orElse([
+                        file('../forge-1.20.1/gradle.properties'),
+                        file('../neoforge-1.21.1/gradle.properties'),
+                ])
+                .get()
+        def sibling = candidates.find { it.isFile() && it.canonicalFile != self }
+        if (sibling == null) {
+            logger.warn('checkVersionSync: 未找到姊妹工程的 gradle.properties，跳过版本号同步校验（单独取出本目录构建时属于预期情况）。')
+            return
+        }
+        def siblingVersion = new Properties().with { props ->
+            sibling.withInputStream { props.load(it) }
+            props.getProperty('mod_version')
+        }
+        if (siblingVersion != mod_version) {
+            throw new GradleException("版本号不同步: 本工程 mod_version=${mod_version}, 姊妹工程 ${sibling.parentFile} 为 ${siblingVersion}。请同步两个 gradle.properties 后重试。")
+        }
+    }
+}
+
+tasks.named('build').configure {
+    dependsOn tasks.named('checkVersionSync')
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            ae2_version            : ae2_version,
+            ae2_version_range      : ae2_version_range,
+            gtceu_version          : gtceu_version,
+            ldlib_version          : ldlib_version,
+            jei_version            : jei_version,
+            extendedae_version     : extendedae_version,
+            extendedae_plus_version: extendedae_plus_version,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_group_id           : mod_group_id,
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}

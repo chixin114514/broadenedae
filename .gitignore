@@ -1,6 +1,6 @@
 # Gradle
-.gradle/
-build/
+**/.gradle/
+**/build/
 
 # IDE
 .idea/
@@ -14,17 +14,17 @@ bin/
 out/
 
 # Minecraft run directories
-run/
-run-data/
-run-client/
-run-server/
+**/run/
+**/run-data/
+**/run-client/
+**/run-server/
 
 # Logs
-logs/
+**/logs/
 
 # Local dependency jars (not shipped in git — see README for download instructions)
-libs/*.jar
-compat-libs/*.jar
+**/libs/*.jar
+**/compat-libs/*.jar
 
 # OS
 Thumbs.db
@@ -34,3 +34,6 @@ Thumbs.db
 refmap.json
 *.refmap.json
 mixin_configs/
+
+# Local scratch
+**/.inspect/

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "broadenedae:item/universal_pattern_base"
+  }
+}

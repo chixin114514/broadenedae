@@ -1,0 +1,35 @@
+{
+  "required": true,
+  "minVersion": "0.8.6",
+  "package": "io.github.ydmq.broadenedae.mixin.core",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PatternProviderLogicMixin",
+    "CraftingSimulationStateAccessor",
+    "CraftingSimulationStateMixin",
+    "ExecutingCraftingJobTaskProgressAccessor",
+    "ExecutingCraftingJobMixin",
+    "CraftingServiceAccessor",
+    "CraftingServiceMixin",
+    "AEBaseMenuAccessor",
+    "CraftAmountMenuMixin",
+    "CraftConfirmMenuMixin",
+    "PatternEncodingTermMenuAccessor",
+    "PatternEncodingTermMenuMixin",
+    "RestrictedInputSlotPlacementMixin",
+    "MEStorageMenuPerformanceMixin",
+    "universalpattern.UniversalPatternProviderLogicMixin",
+    "universalpattern.UniversalNetworkCraftingProvidersMixin"
+  ],
+  "client": [
+    "CraftAmountScreenMixin",
+    "NumberEntryWidgetMixin",
+    "RepoMixin",
+    "RestrictedInputSlotClientMixin",
+    "PatternSlotMixin",
+    "RepoTerminalPinMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "required": false,
+  "minVersion": "0.8.6",
+  "package": "io.github.ydmq.broadenedae.mixin.compat",
+  "plugin": "io.github.ydmq.broadenedae.mixin.compat.gtceu.BroadenedAeGtceuMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

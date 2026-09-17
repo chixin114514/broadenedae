@@ -1,0 +1,20 @@
+[
+  {
+    "modid": "broadenedae",
+    "name": "Broadened AE",
+    "description": "AE pattern tools, primary outputs, stable chance recipes, universal patterns, long order input, and terminal item pinning in one mod.",
+    "version": "0.3.6",
+    "mcversion": "1.21.1",
+    "url": "",
+    "updateUrl": "",
+    "authorList": [
+      "ydmq"
+    ],
+    "credits": "",
+    "logoFile": "logo.png",
+    "screenshots": [],
+    "dependencies": [
+      "ae2"
+    ]
+  }
+]

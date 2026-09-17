@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8.6",
+  "package": "io.github.ydmq.broadenedae.mixin.compat.jei",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "io.github.ydmq.broadenedae.mixin.compat.jei.BroadenedAeJeiMixinPlugin",
+  "client": [
+    "GTRecipeWidgetMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
