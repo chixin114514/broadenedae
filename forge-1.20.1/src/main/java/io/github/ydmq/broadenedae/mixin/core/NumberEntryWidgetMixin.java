@@ -39,11 +39,12 @@ abstract class NumberEntryWidgetMixin implements LongCraftNumberEntryBridge {
 
     @Inject(method = "getLongValue", at = @At("HEAD"), cancellable = true)
     private void broadenedae$parseLongValueExactly(CallbackInfoReturnable<OptionalLong> cir) {
-        cir.setReturnValue(LongCraftAmountValueSupport.parseExternalAmount(
+        OptionalLong parsed = LongCraftAmountValueSupport.parseExternalAmount(
                 this.textField.getValue(),
                 this.decimalFormat,
                 this.type.amountPerUnit(),
                 this.minValue,
-                this.maxValue));
+                this.maxValue);
+        cir.setReturnValue(parsed);
     }
 }

@@ -44,6 +44,10 @@ abstract class CraftAmountScreenMixin extends AEBaseScreen<CraftAmountMenu> {
     @Inject(method = "<init>", at = @At("TAIL"))
     private void broadenedae$initLongAmountWidget(CraftAmountMenu menu, Inventory inventory, Component title,
             ScreenStyle style, CallbackInfo ci) {
+        if (FeatureToggles.isGtlCoreLongCraftProvided()) {
+            // GTLCore owns the long-amount widget; never clamp its max value / text length back down.
+            return;
+        }
         if (FeatureToggles.isUnlimitedCraftOrdersEnabled()) {
             this.broadenedae$applyLongWidgetMode();
         } else {
@@ -53,6 +57,11 @@ abstract class CraftAmountScreenMixin extends AEBaseScreen<CraftAmountMenu> {
 
     @Inject(method = "updateBeforeRender", at = @At("TAIL"))
     private void broadenedae$syncLongAmountWidget(CallbackInfo ci) {
+        if (FeatureToggles.isGtlCoreLongCraftProvided()) {
+            // GTLCore drives the next-button state for long amounts; touching next.active here would fight it.
+            return;
+        }
+
         if (!(this.getMenu() instanceof LongCraftAmountMenuBridge bridge)) {
             return;
         }

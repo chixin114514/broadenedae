@@ -44,22 +44,30 @@ abstract class CraftAmountMenuMixin implements LongCraftAmountMenuBridge {
     @Final
     private ISubMenuHost host;
 
-    @GuiSync(100)
+    // GuiSync ids live in one namespace per menu class hierarchy (AE2's DataSynchronization walks the
+    // whole superclass chain and throws "declares the same sync id twice" on a duplicate), so broadenedae
+    // claims a high range that AE2 (1-98) and GTLCore (100-102) do not use. Keep these in sync with
+    // MenuGuiSyncIdUniquenessTest / GtlCoreGuiSyncIdCollisionCompatTest.
+    @GuiSync(200)
     @Unique
     private long broadenedae$requestedAmount = 1L;
 
-    @GuiSync(101)
+    @GuiSync(201)
     @Unique
-    private boolean broadenedae$longCraftOrderEnabled = FeatureToggles.isUnlimitedCraftOrdersEnabled();
+    private boolean broadenedae$longCraftOrderEnabled = FeatureToggles.shouldManageLongCraftOrders();
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void broadenedae$initLongCraftSupport(int id, Inventory playerInventory, ISubMenuHost host, CallbackInfo ci) {
-        this.broadenedae$longCraftOrderEnabled = FeatureToggles.isUnlimitedCraftOrdersEnabled();
+        this.broadenedae$longCraftOrderEnabled = FeatureToggles.shouldManageLongCraftOrders();
         this.broadenedae$ensureLongConfirmActionRegistered();
     }
 
     @Inject(method = "setWhatToCraft", at = @At("TAIL"))
     private void broadenedae$syncInitialRequestedAmount(AEKey whatToCraft, int initialAmount, CallbackInfo ci) {
+        if (FeatureToggles.isGtlCoreLongCraftProvided()) {
+            // GTLCore sets the crafting-item display stack itself; do not overwrite it with an int-clamped amount.
+            return;
+        }
         this.broadenedae$setRequestedAmount(whatToCraft, initialAmount, FeatureToggles.isUnlimitedCraftOrdersEnabled());
     }
 

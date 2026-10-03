@@ -38,6 +38,8 @@ public final class BroadenedAeMod {
         modBus.register(BroadenedAeGtceuConfig.class);
         modBus.register(UniversalPatternConfig.class);
         UniversalPatternRuntime.bootstrap();
+        LOGGER.info("Long craft orders: takeoverByBroadenedae={}, gtlCoreProvides={}.",
+                FeatureToggles.shouldManageLongCraftOrders(), FeatureToggles.isGtlCoreLongCraftProvided());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(BroadenedAeContent::onMissingItemMappings);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> BroadenedAeClient::initialize);
     }

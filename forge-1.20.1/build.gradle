@@ -160,6 +160,9 @@ tasks.named('processResources', ProcessResources).configure {
             mod_authors: mod_authors,
     ]
     inputs.properties replaceProperties
+    // expand()/filter() default to the platform charset; on Windows that is GBK, which turns
+    // the UTF-8 mods.toml into mojibake (description shows as garbage in the mod list).
+    filteringCharset = 'UTF-8'
 
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
         expand replaceProperties + [project: project]

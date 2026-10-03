@@ -23,7 +23,7 @@ public final class LongCraftOrderSupport {
         if (player.containerMenu instanceof CraftAmountMenu craftAmountMenu
                 && craftAmountMenu instanceof LongCraftAmountMenuBridge bridge) {
             bridge.broadenedae$setRequestedAmount(whatToCraft, normalizedAmount,
-                    FeatureToggles.isUnlimitedCraftOrdersEnabled());
+                    FeatureToggles.shouldManageLongCraftOrders());
             craftAmountMenu.broadcastChanges();
         }
     }

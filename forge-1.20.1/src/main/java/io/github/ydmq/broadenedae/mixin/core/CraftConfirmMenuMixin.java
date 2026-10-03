@@ -50,7 +50,10 @@ abstract class CraftConfirmMenuMixin implements LongCraftConfirmMenuBridge {
     @Shadow
     private List<IMenuCraftingPacket.AutoCraftEntry> autoCraftingQueue;
 
-    @GuiSync(102)
+    // See CraftAmountMenuMixin: GuiSync ids are unique per menu class hierarchy, and GTLCore 1.2.3.2
+    // claims 100-102 on this very menu (gtlcore$missingCraftAvailable/planningFailure/submitting),
+    // so 102 here used to collide and made every CraftConfirmMenu construction throw.
+    @GuiSync(202)
     @Unique
     private long broadenedae$requestedAmount = 1L;
 
