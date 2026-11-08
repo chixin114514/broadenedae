@@ -6,8 +6,10 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "broadenedae.refmap.json",
   "mixins": [
-    "ProviderUploadUtilMixin",
-    "MatrixUploadUtilMixin",
+    "ProviderUploadUtilLegacyMixin",
+    "ProviderUploadUtilModernMixin",
+    "MatrixUploadUtilFourArgMixin",
+    "MatrixUploadUtilSixArgMixin",
     "GTMatrixUploadUtilMixin",
     "OpenProviderUiC2SPacketMixin"
   ],

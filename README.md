@@ -32,7 +32,7 @@ AE 合成数量从 `int` 提升为 `long`，可配置开关。
 ### 兼容桥接
 - **GTLCore** 样板缓存 —— 万能样板对接 GTL 样板缓存机器。*（仅 1.20.1 目标；GTLCore 没有 1.21.1 版本）*
 - **JEI** —— 万能样板配方与合成转移。
-- **ExtendedAE+ (EAEP)** —— 矩阵上传兼容。
+- **ExtendedAE+ (EAEP)** —— 矩阵/样板供应器上传兼容（EAEP 1.4–1.6.4+）。
 
 以上兼容均为可选，未安装对应模组时自动降级。1.21.1 目标不包含 GTLCore 与 `extendedae_plus_gtladd` 相关桥接，详见 `neoforge-1.21.1/README.md`。
 
@@ -44,7 +44,7 @@ AE 合成数量从 `int` 提升为 `long`，可配置开关。
 | GTCEu、ldlib | 万能样板功能必需 |
 | GTLCore | 可选（仅 1.20.1 目标） |
 | JEI | 可选 |
-| ExtendedAE、ExtendedAE+ | 可选 |
+| ExtendedAE、ExtendedAE+ | 可选（EAEP 1.4–1.6.4+） |
 
 ## 许可证
 

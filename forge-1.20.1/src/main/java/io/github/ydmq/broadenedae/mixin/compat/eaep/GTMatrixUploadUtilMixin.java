@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 
 import io.github.ydmq.broadenedae.compat.eaep.StableUploadSyncHelper;
 
-@Mixin(value = com.extendedae_plus_gtladd.util.uploadPattern.GTMatrixUploadUtil.class, remap = false)
+@Mixin(targets = "com.extendedae_plus_gtladd.util.uploadPattern.GTMatrixUploadUtil", remap = false)
 abstract class GTMatrixUploadUtilMixin {
     @Unique
     private static final ThreadLocal<ItemStack> broadenedae$matrixUploadStackCopy = new ThreadLocal<>();

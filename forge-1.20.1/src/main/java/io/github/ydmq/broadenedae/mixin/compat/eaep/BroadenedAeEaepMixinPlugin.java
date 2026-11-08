@@ -9,9 +9,11 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 import net.minecraftforge.fml.loading.FMLLoader;
 
+import io.github.ydmq.broadenedae.compat.eaep.EaepVersion;
+
 public final class BroadenedAeEaepMixinPlugin implements IMixinConfigPlugin {
-    private static final Set<String> REQUIRED_MODS = Set.of("extendedae_plus");
-    private static final Set<String> GTL_ADD_REQUIRED_MODS = Set.of("extendedae_plus", "extendedae_plus_gtladd");
+    private static final String EAEP_MOD_ID = "extendedae_plus";
+    private static final String GTL_ADD_MOD_ID = "extendedae_plus_gtladd";
 
     @Override
     public void onLoad(String mixinPackage) {
@@ -25,13 +27,40 @@ public final class BroadenedAeEaepMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         var modList = FMLLoader.getLoadingModList();
-        if (modList == null) {
+        if (modList == null || modList.getModFileById(EAEP_MOD_ID) == null) {
             return false;
         }
+
         if (mixinClassName.endsWith("GTMatrixUploadUtilMixin")) {
-            return GTL_ADD_REQUIRED_MODS.stream().allMatch(modId -> modList.getModFileById(modId) != null);
+            return modList.getModFileById(GTL_ADD_MOD_ID) != null;
         }
-        return REQUIRED_MODS.stream().allMatch(modId -> modList.getModFileById(modId) != null);
+
+        String version = eaepVersion();
+        boolean uploadOutcome = EaepVersion.usesUploadOutcome(version);
+        boolean sixArgumentMatrix = EaepVersion.usesSixArgumentMatrixCompletion(version);
+
+        if (mixinClassName.endsWith("ProviderUploadUtilModernMixin")) {
+            return uploadOutcome;
+        }
+        if (mixinClassName.endsWith("ProviderUploadUtilLegacyMixin")) {
+            return !uploadOutcome;
+        }
+        if (mixinClassName.endsWith("MatrixUploadUtilSixArgMixin")) {
+            return sixArgumentMatrix;
+        }
+        if (mixinClassName.endsWith("MatrixUploadUtilFourArgMixin")) {
+            return !sixArgumentMatrix;
+        }
+        return true;
+    }
+
+    private static String eaepVersion() {
+        var modList = FMLLoader.getLoadingModList();
+        if (modList == null) {
+            return "";
+        }
+        var modFile = modList.getModFileById(EAEP_MOD_ID);
+        return modFile == null ? "" : modFile.versionString();
     }
 
     @Override

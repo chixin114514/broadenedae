@@ -13,8 +13,12 @@ import net.minecraft.world.item.ItemStack;
 
 import io.github.ydmq.broadenedae.compat.eaep.StableUploadSyncHelper;
 
-@Mixin(value = com.extendedae_plus.util.uploadPattern.ExtendedAEPatternUploadUtil.class, remap = false)
-abstract class MatrixUploadUtilMixin {
+/**
+ * NeoForge EAEP before 1.6.4 kept matrix uploads in the combined
+ * {@code ExtendedAEPatternUploadUtil}.
+ */
+@Mixin(targets = "com.extendedae_plus.util.uploadPattern.ExtendedAEPatternUploadUtil", remap = false)
+abstract class MatrixUploadUtilLegacyMixin {
     @Unique
     private static final ThreadLocal<ItemStack> broadenedae$matrixUploadStackCopy = new ThreadLocal<>();
 

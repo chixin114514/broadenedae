@@ -1,6 +1,5 @@
 package io.github.ydmq.broadenedae.compat.eaep;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -181,14 +180,20 @@ public final class StableUploadSyncHelper {
 
     @SuppressWarnings("unchecked")
     private static List<Object> listVisibleProvidersFromGrid(PatternEncodingTermMenu menu) {
-        try {
-            Class<?> utilClass = Class.forName("com.extendedae_plus.util.PatternTerminalUtil");
-            Object result = utilClass.getMethod("listAvailableProvidersFromGrid", PatternEncodingTermMenu.class)
-                    .invoke(null, menu);
-            if (result instanceof Collection<?> collection) {
-                return new ArrayList<>((Collection<Object>) collection);
+        for (String className : new String[]{
+                "com.extendedae_plus.util.PatternTerminalUtil",
+                "com.extendedae_plus.util.uploadPattern.ProviderUploadUtil",
+                "com.extendedae_plus.util.uploadPattern.ExtendedAEPatternUploadUtil"
+        }) {
+            try {
+                Class<?> utilClass = Class.forName(className, false, StableUploadSyncHelper.class.getClassLoader());
+                Object result = utilClass.getMethod("listAvailableProvidersFromGrid", PatternEncodingTermMenu.class)
+                        .invoke(null, menu);
+                if (result instanceof Collection<?> collection) {
+                    return new ArrayList<>((Collection<Object>) collection);
+                }
+            } catch (ReflectiveOperationException | LinkageError ignored) {
             }
-        } catch (ReflectiveOperationException ignored) {
         }
         return List.of();
     }

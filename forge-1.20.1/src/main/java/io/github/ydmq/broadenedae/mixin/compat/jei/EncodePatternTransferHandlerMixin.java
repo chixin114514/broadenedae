@@ -116,19 +116,27 @@ abstract class EncodePatternTransferHandlerMixin<T extends PatternEncodingTermMe
             String searchKey = null;
 
             if (resolvedStableRecipe != null) {
-                searchKey = (String) configClass.getMethod("mapGTCEuRecipeToSearchKey", Object.class)
-                        .invoke(null, resolvedStableRecipe);
+                searchKey = broadenedae$invokeEaepSearchKey(configClass, "mapGTCEuRecipeToSearchKey",
+                        resolvedStableRecipe);
             }
 
             if ((searchKey == null || searchKey.isBlank()) && originalRecipe != null) {
-                searchKey = (String) configClass.getMethod("deriveSearchKeyFromUnknownRecipe", Object.class)
-                        .invoke(null, originalRecipe);
+                searchKey = broadenedae$invokeEaepSearchKey(configClass, "deriveSearchKeyFromUnknownRecipe",
+                        originalRecipe);
             }
 
             if (searchKey != null && !searchKey.isBlank()) {
                 configClass.getMethod("setLastProcessingName", String.class).invoke(null, searchKey);
             }
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+        }
+    }
+
+    private static String broadenedae$invokeEaepSearchKey(Class<?> configClass, String methodName, Object recipe) {
+        try {
+            return (String) configClass.getMethod(methodName, Object.class).invoke(null, recipe);
         } catch (ReflectiveOperationException ignored) {
+            return null;
         }
     }
 }

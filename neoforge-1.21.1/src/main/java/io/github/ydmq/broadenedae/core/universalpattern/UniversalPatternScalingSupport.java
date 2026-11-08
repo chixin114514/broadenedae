@@ -18,6 +18,9 @@ public final class UniversalPatternScalingSupport {
             "com.extendedae_plus.api.smartDoubling.ISmartDoublingAwarePattern");
     private static final Class<?> HOLDER_PATTERN_CLASS = broadenedae$universalpattern$loadClass(
             "com.extendedae_plus.api.smartDoubling.ISmartDoublingHolder");
+    // EAEP 1.4.x/1.5.x on NeoForge used ISmartDoubling; 1.6.x replaced it with ISmartDoublingHolder.
+    private static final Class<?> OLD_SMART_DOUBLING_CLASS = broadenedae$universalpattern$loadClass(
+            "com.extendedae_plus.api.smartDoubling.ISmartDoubling");
     private static final Class<?> PATTERN_SCALER_CLASS = broadenedae$universalpattern$loadClass(
             "com.extendedae_plus.util.smartDoubling.PatternScaler");
 
@@ -38,10 +41,15 @@ public final class UniversalPatternScalingSupport {
 
     private static final Method HOLDER_GET_PROVIDER_LIMIT = broadenedae$universalpattern$findMethod(HOLDER_PATTERN_CLASS,
             "eap$getProviderSmartDoublingLimit");
+    private static final Method OLD_SMART_DOUBLING_GET = broadenedae$universalpattern$findMethodQuiet(
+            OLD_SMART_DOUBLING_CLASS, "eap$getSmartDoubling");
     private static final Method PATTERN_SCALER_CREATE_SCALED = broadenedae$universalpattern$findMethod(
             PATTERN_SCALER_CLASS, "createScaled", IPatternDetails.class, long.class);
-    private static final Method PATTERN_SCALER_GET_COMPUTED_MUL = broadenedae$universalpattern$findMethod(
+    private static final Method PATTERN_SCALER_GET_COMPUTED_MUL = broadenedae$universalpattern$findMethodQuiet(
             PATTERN_SCALER_CLASS, "getComputedMul", IPatternDetails.class, int.class);
+    // NeoForge EAEP before 1.6.0 still used the AEProcessingPattern overload.
+    private static final Method PATTERN_SCALER_GET_COMPUTED_MUL_LEGACY = broadenedae$universalpattern$findMethodQuiet(
+            PATTERN_SCALER_CLASS, "getComputedMul", AEProcessingPattern.class, int.class);
 
     private UniversalPatternScalingSupport() {
     }
@@ -116,9 +124,21 @@ public final class UniversalPatternScalingSupport {
     }
 
     public static boolean providerAllowsScaling(Object holder) {
-        // EAEP 1.6.2 dropped eap$getSmartDoubling(); a non-zero provider limit is its equivalent
+        if (holder == null) {
+            return false;
+        }
+        // EAEP 1.6+ exposes only the provider limit; a non-zero limit is the available
         // statement that the provider may use smart doubling at all.
-        return getProviderScalingLimit(holder) > 0;
+        if (HOLDER_PATTERN_CLASS != null && HOLDER_GET_PROVIDER_LIMIT != null
+                && HOLDER_PATTERN_CLASS.isInstance(holder)) {
+            return getProviderScalingLimit(holder) > 0;
+        }
+        // EAEP 1.4.x/1.5.x exposes the boolean directly.
+        if (OLD_SMART_DOUBLING_CLASS != null && OLD_SMART_DOUBLING_GET != null
+                && OLD_SMART_DOUBLING_CLASS.isInstance(holder)) {
+            return (Boolean) broadenedae$universalpattern$invoke(OLD_SMART_DOUBLING_GET, holder);
+        }
+        return false;
     }
 
     public static int getProviderScalingLimit(Object holder) {
@@ -130,11 +150,14 @@ public final class UniversalPatternScalingSupport {
     }
 
     public static int computeProviderMultiplier(AEProcessingPattern processingPattern, int providerLimit) {
-        if (processingPattern == null || providerLimit <= 0 || PATTERN_SCALER_GET_COMPUTED_MUL == null) {
+        Method computedMul = PATTERN_SCALER_GET_COMPUTED_MUL != null
+                ? PATTERN_SCALER_GET_COMPUTED_MUL
+                : PATTERN_SCALER_GET_COMPUTED_MUL_LEGACY;
+        if (processingPattern == null || providerLimit <= 0 || computedMul == null) {
             return providerLimit;
         }
-        return ((Number) broadenedae$universalpattern$invoke(PATTERN_SCALER_GET_COMPUTED_MUL, null, processingPattern,
-                providerLimit)).intValue();
+        return ((Number) broadenedae$universalpattern$invoke(computedMul, null, processingPattern, providerLimit))
+                .intValue();
     }
 
     private static IPatternDetails broadenedae$universalpattern$resolveScalingPattern(IPatternDetails details) {
@@ -189,6 +212,18 @@ public final class UniversalPatternScalingSupport {
         } catch (NoSuchMethodException exception) {
             BroadenedAeMod.LOGGER.warn("ExtendedAE+ smart doubling is unavailable: {} has no {}().",
                     owner.getName(), name);
+            return null;
+        }
+    }
+
+    private static Method broadenedae$universalpattern$findMethodQuiet(Class<?> owner, String name,
+            Class<?>... parameterTypes) {
+        if (owner == null) {
+            return null;
+        }
+        try {
+            return owner.getMethod(name, parameterTypes);
+        } catch (NoSuchMethodException exception) {
             return null;
         }
     }
