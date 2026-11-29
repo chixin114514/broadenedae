@@ -247,6 +247,14 @@ public abstract class PatternProviderLogicMixin {
             return;
         }
 
+        // readFromNBT runs while the block entity is being loaded from the chunk, i.e. before setLevel(), so
+        // nothing can be scheduled yet. Previously the pending flag was still set to true here and never cleared,
+        // which made every later "node recovery" refresh get skipped as a duplicate.
+        if (!(this.host.getBlockEntity().getLevel() instanceof ServerLevel)) {
+            BroadenedAeMod.LOGGER.debug("Deferred reload-sensitive provider refresh for {}: level not ready.", reason);
+            return;
+        }
+
         this.broadenedae$reloadSensitiveRefreshPending = true;
         broadenedae$scheduleReloadSensitivePatternRefresh(reason, 1);
         broadenedae$scheduleReloadSensitivePatternRefresh(reason, 20);
@@ -256,6 +264,7 @@ public abstract class PatternProviderLogicMixin {
     private void broadenedae$scheduleReloadSensitivePatternRefresh(String reason, int delayTicks) {
         var level = this.host.getBlockEntity().getLevel();
         if (!(level instanceof ServerLevel serverLevel)) {
+            this.broadenedae$reloadSensitiveRefreshPending = false;
             return;
         }
 
@@ -269,9 +278,14 @@ public abstract class PatternProviderLogicMixin {
                 return;
             }
 
+            if (this.host.getBlockEntity().isRemoved()) {
+                this.broadenedae$reloadSensitiveRefreshPending = false;
+                return;
+            }
             this.updatePatterns();
             this.mainNode.ifPresent((grid, node) -> grid.getTickManager().wakeDevice(node));
-            if (this.mainNode.isActive()) {
+            if (this.mainNode.isActive() || delayTicks >= 60) {
+                // Release the flag after the last attempt too, so a later node-state change can queue again.
                 this.broadenedae$reloadSensitiveRefreshPending = false;
             }
             BroadenedAeMod.LOGGER.debug("WPAE provider {} refresh for {} pattern slots. pending={}", reason,

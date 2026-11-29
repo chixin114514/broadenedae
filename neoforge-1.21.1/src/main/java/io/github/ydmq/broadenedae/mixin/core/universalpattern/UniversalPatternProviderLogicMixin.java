@@ -261,7 +261,16 @@ public abstract class UniversalPatternProviderLogicMixin {
 
     @Unique
     private void broadenedae$universalpattern$requestProviderRefresh() {
-        ICraftingProvider.requestUpdate(this.mainNode);
+        // The compile finished after updatePatterns() had already skipped this wildcard slot (cache miss on
+        // world load). Merely calling ICraftingProvider.requestUpdate() makes the grid re-read the stale
+        // `patterns` list, which still lacks the wildcard entries, so the pattern stayed invisible until it was
+        // re-inserted. Rebuild the provider's pattern list now that the compile cache is warm; updatePatterns()
+        // itself requests the grid update.
+        var blockEntity = this.host.getBlockEntity();
+        if (blockEntity == null || blockEntity.isRemoved() || blockEntity.getLevel() == null) {
+            return;
+        }
+        ((PatternProviderLogic) (Object) this).updatePatterns();
         this.mainNode.ifPresent((grid, node) -> {
             grid.getCraftingService().refreshNodeCraftingProvider(node);
             grid.getTickManager().wakeDevice(node);
