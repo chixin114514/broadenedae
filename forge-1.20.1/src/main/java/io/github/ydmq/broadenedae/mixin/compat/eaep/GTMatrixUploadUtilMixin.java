@@ -1,6 +1,7 @@
 package io.github.ydmq.broadenedae.mixin.compat.eaep;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -13,6 +14,9 @@ import net.minecraft.world.item.ItemStack;
 
 import io.github.ydmq.broadenedae.compat.eaep.StableUploadSyncHelper;
 
+// Optional target: extendedae_plus_gtladd may be absent at compile time; runtime is gated by
+// BroadenedAeEaepMixinPlugin.
+@Pseudo
 @Mixin(targets = "com.extendedae_plus_gtladd.util.uploadPattern.GTMatrixUploadUtil", remap = false)
 abstract class GTMatrixUploadUtilMixin {
     @Unique
